@@ -74,6 +74,7 @@ extension Meilisearch.FilterConditionOutcome {
     public static var coder: Meilisearch.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
+                if json.isString && [.string("satisfied"), .string("noConstraint")].contains(json) { return .choice(try Meilisearch.FilterConditionOutcome.Choice.coder.parse(json: json)) }
                 if json.isObject && Meilisearch.has(json, ["missingConstraintOnField"]) {
                     return .missingConstraintOnField(try Meilisearch.FilterConditionOutcome.MissingConstraintOnField.coder.parse(json: json))
                 }
@@ -81,7 +82,6 @@ extension Meilisearch.FilterConditionOutcome {
                     return .unmetConstraintOnField(try Meilisearch.FilterConditionOutcome.UnmetConstraintOnField.coder.parse(json: json))
                 }
                 if json.isObject && Meilisearch.has(json, ["notEnoughFields"]) { return .notEnoughFields(try Meilisearch.FilterConditionOutcome.NotEnoughFields.coder.parse(json: json)) }
-                if json.isString && [.string("satisfied"), .string("noConstraint")].contains(json) { return .choice(try Meilisearch.FilterConditionOutcome.Choice.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in

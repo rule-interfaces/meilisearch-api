@@ -46,8 +46,8 @@ extension Meilisearch.ChatCompletionFunctionCall {
     public static var coder: Meilisearch.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && Meilisearch.has(json, ["Function"]) { return .object(try Meilisearch.ChatCompletionFunctionCall.Object.coder.parse(json: json)) }
                 if json.isString && [.string("none"), .string("auto")].contains(json) { return .choice(try Meilisearch.ChatCompletionFunctionCall.Choice.coder.parse(json: json)) }
+                if json.isObject && Meilisearch.has(json, ["Function"]) { return .object(try Meilisearch.ChatCompletionFunctionCall.Object.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in

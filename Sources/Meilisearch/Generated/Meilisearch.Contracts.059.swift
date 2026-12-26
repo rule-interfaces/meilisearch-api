@@ -26,7 +26,14 @@ extension MeilisearchContracts.API.Tasks.Cancel.Create: HTTP.Operation {
     public static var route: HTTP.Route<Input> {
         .post
         "tasks/cancel"
-        HTTP.Query.form(MeilisearchContracts.API.Tasks.Cancel.Request.CreateQuery.self)
+        HTTP.Query.form(
+            MeilisearchContracts.API.Tasks.Cancel.Request.CreateQuery.self
+        ).atLeast(1, "uids") { $0.uids?.count }.atLeast(1, "batchUids") { $0.batchUids?.count }.atLeast(
+            1,
+            "canceledBy"
+        ) { $0.canceledBy?.count }.atLeast(1, "types") { $0.types?.count }.atLeast(1, "statuses") { $0.statuses?.count }.atLeast(1, "indexUids") {
+            $0.indexUids?.count
+        }
     }
 }
 

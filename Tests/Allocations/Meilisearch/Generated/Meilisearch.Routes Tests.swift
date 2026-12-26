@@ -8,7 +8,7 @@
         func `Routes 1`() {
             Self.record("MeilisearchContracts.API.Batches.Stream.Get.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Batches.Stream.Get.route) }
             Self.record("MeilisearchContracts.API.Batches.List.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Batches.List.route) }
-            Self.record("MeilisearchContracts.API.Batches.Get.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Batches.Get.route) }
+            Self.record("MeilisearchContracts.API.Batches.Get.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Batches.Get.route) }
             Self.record("MeilisearchContracts.API.Chats.Chat.Completions.Create.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Chats.Chat.Completions.Create.route) }
             Self.record("MeilisearchContracts.API.Chats.Settings.Get.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Chats.Settings.Get.route) }
             Self.record("MeilisearchContracts.API.Chats.Settings.Update.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Chats.Settings.Update.route) }
@@ -218,13 +218,13 @@
             Self.record("MeilisearchContracts.API.Snapshots.Create.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Snapshots.Create.route) }
             Self.record("MeilisearchContracts.API.Stats.Get.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Stats.Get.route) }
             Self.record("MeilisearchContracts.API.SwapIndexes.Create.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.SwapIndexes.Create.route) }
-            Self.record("MeilisearchContracts.API.Tasks.Cancel.Create.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Tasks.Cancel.Create.route) }
+            Self.record("MeilisearchContracts.API.Tasks.Cancel.Create.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Tasks.Cancel.Create.route) }
             Self.record("MeilisearchContracts.API.Tasks.Compact.Create.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Tasks.Compact.Create.route) }
             Self.record("MeilisearchContracts.API.Tasks.Stream.Get.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Tasks.Stream.Get.route) }
             Self.record("MeilisearchContracts.API.Tasks.Documents.Get.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Tasks.Documents.Get.route) }
             Self.record("MeilisearchContracts.API.Tasks.List.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Tasks.List.route) }
-            Self.record("MeilisearchContracts.API.Tasks.Delete.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Tasks.Delete.route) }
-            Self.record("MeilisearchContracts.API.Tasks.Get.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Tasks.Get.route) }
+            Self.record("MeilisearchContracts.API.Tasks.Delete.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Tasks.Delete.route) }
+            Self.record("MeilisearchContracts.API.Tasks.Get.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Tasks.Get.route) }
             Self.record("MeilisearchContracts.API.Version.Get.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Version.Get.route) }
             Self.record("MeilisearchContracts.API.Webhooks.List.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Webhooks.List.route) }
             Self.record("MeilisearchContracts.API.Webhooks.Create.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Webhooks.Create.route) }

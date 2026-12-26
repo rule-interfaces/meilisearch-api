@@ -2,6 +2,7 @@ import Coder_Macros
 public import Form
 public import Form_Macros
 public import HTTP
+import HTTP_Router
 import HTTP_Router_Form
 public import HTTP_Router_Interface
 public import HTTP_Router_JSON
@@ -41,7 +42,14 @@ extension MeilisearchContracts.API.Tasks.Delete: HTTP.Operation {
     public static var route: HTTP.Route<Input> {
         .delete
         "tasks"
-        HTTP.Query.form(MeilisearchContracts.API.Tasks.Request.DeleteQuery.self)
+        HTTP.Query.form(
+            MeilisearchContracts.API.Tasks.Request.DeleteQuery.self
+        ).atLeast(1, "uids") { $0.uids?.count }.atLeast(1, "batchUids") { $0.batchUids?.count }.atLeast(
+            1,
+            "canceledBy"
+        ) { $0.canceledBy?.count }.atLeast(1, "types") { $0.types?.count }.atLeast(1, "statuses") { $0.statuses?.count }.atLeast(1, "indexUids") {
+            $0.indexUids?.count
+        }
     }
 }
 
@@ -49,6 +57,7 @@ extension MeilisearchContracts.API.Tasks.Get: HTTP.Operation {
     @HTTP.Route<Input>.Builder
     public static var route: HTTP.Route<Input> {
         .get
+        HTTP.Segments.Except("tasks/stream")
         "tasks"
         \.taskId
     }

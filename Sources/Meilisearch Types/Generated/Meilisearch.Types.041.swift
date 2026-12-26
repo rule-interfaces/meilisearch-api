@@ -47,8 +47,6 @@ extension Meilisearch.RankingRuleView {
     public static var coder: Meilisearch.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && Meilisearch.has(json, ["asc"]) { return .asc(try Meilisearch.RankingRuleView.Asc.coder.parse(json: json)) }
-                if json.isObject && Meilisearch.has(json, ["desc"]) { return .desc(try Meilisearch.RankingRuleView.Desc.coder.parse(json: json)) }
                 if json.isString
                     && [
                         .string("words"),
@@ -63,6 +61,8 @@ extension Meilisearch.RankingRuleView {
                 {
                     return .choice(try Meilisearch.RankingRuleView.Choice.coder.parse(json: json))
                 }
+                if json.isObject && Meilisearch.has(json, ["asc"]) { return .asc(try Meilisearch.RankingRuleView.Asc.coder.parse(json: json)) }
+                if json.isObject && Meilisearch.has(json, ["desc"]) { return .desc(try Meilisearch.RankingRuleView.Desc.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
