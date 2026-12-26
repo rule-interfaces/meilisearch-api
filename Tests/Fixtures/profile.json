@@ -1,0 +1,1812 @@
+{
+  "namespace": "Meilisearch",
+  "module": "Meilisearch",
+  "operations": {
+    "DELETE /indexes/{index_uid}/documents": "deleteAll",
+    "DELETE /indexes/{index_uid}/documents/{document_id}": "deleteOne",
+    "POST /dynamic-search-rules": "list",
+    "DELETE /dynamic-search-rules": "clear",
+    "PATCH /dynamic-search-rules/{uid}": "update",
+    "GET /indexes": "list",
+    "GET /indexes/{index_uid}/documents": "list",
+    "GET /keys": "list",
+    "GET /tasks": "list",
+    "GET /batches": "list",
+    "GET /chats": "list",
+    "GET /webhooks": "list",
+    "PUT /indexes/{index_uid}/documents": "update",
+    "POST /indexes/{index_uid}/documents": "create",
+    "POST /indexes/{index_uid}/documents#Content-Type=application/x-ndjson": "createNDJSON",
+    "POST /indexes/{index_uid}/documents#Content-Type=text/csv": "createCSV",
+    "PUT /indexes/{index_uid}/documents#Content-Type=application/x-ndjson": "updateNDJSON",
+    "PUT /indexes/{index_uid}/documents#Content-Type=text/csv": "updateCSV"
+  },
+  "steps": {
+    "/indexes/{index_uid}": "index",
+    "/indexes/{index_uid}/documents/{document_id}": "document",
+    "/chats/{workspace_uid}": "workspace",
+    "/keys/{key}": "key",
+    "/dynamic-search-rules/{uid}": "rule",
+    "/webhooks/{uuid}": "webhook",
+    "/batches/{batch_id}": "batch",
+    "/tasks/{task_id}": "task"
+  },
+  "types": {
+    "Settings_Unchecked": "Settings",
+    "PaginationView_IndexView": "IndexPage",
+    "PaginationView_KeyView": "KeyPage",
+    "PaginationView_Field": "FieldPage",
+    "PaginationView_Value": "ValuePage",
+    "FacetValueHitSchema": "FacetValueHit"
+  },
+  "streams": {
+    "GET /tasks/stream": {
+      "part": "TaskView"
+    },
+    "GET /batches/stream": {
+      "part": "BatchView"
+    },
+    "POST /chats/{workspace_uid}/chat/completions": {
+      "part": "ChatCompletionChunk",
+      "end": "[DONE]"
+    }
+  },
+  "corrections": {
+    "paths": {
+      "/multi-search": {
+        "post": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": null,
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/SearchResults"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FederatedSearchResult"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/indexes/{index_uid}/similar": {
+        "get": {
+          "parameters": [
+            {
+              "name": "index_uid",
+              "in": "path",
+              "description": "Unique identifier of the index.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              },
+              "example": "movies"
+            },
+            {
+              "name": "id",
+              "in": "query",
+              "description": "The unique identifier ([primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) value) of the target document. Meilisearch will find and return documents that are semantically similar to this document based on their vector embeddings. This is a required parameter.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "embedder",
+              "in": "query",
+              "description": "The name of the embedder to use for finding similar documents. This must match one of the embedders configured in your index settings. The embedder determines how document similarity is calculated based on vector embeddings.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "offset",
+              "in": "query",
+              "description": "Number of similar documents to skip in the response. Use together with `limit` for pagination through large result sets.\n\nFor example, to get similar documents 21-40, set `offset=20` and `limit=20`.",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "default": 0,
+                "minimum": 0
+              }
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "description": "Maximum number of similar documents to return in a single response. Use together with `offset` for pagination. Higher values return more results but may increase response time.",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "default": 20,
+                "minimum": 0
+              }
+            },
+            {
+              "name": "attributesToRetrieve",
+              "in": "query",
+              "description": "Comma-separated list of document attributes to include in the response. Use `*` to retrieve all attributes.\n\nBy default, all attributes listed in the `displayedAttributes` setting are returned.\n\nExample: `title,description,price`.",
+              "required": false,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "name": "retrieveVectors",
+              "in": "query",
+              "description": "When `true`, includes the vector embeddings for each returned document. Useful for debugging or when you need to inspect the vector data.\n\nNote that this can significantly increase response size.",
+              "required": false,
+              "schema": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            {
+              "name": "filter",
+              "in": "query",
+              "description": "Filter expression to narrow down which documents can be returned as similar. Uses the same syntax as search filters. Only documents matching this filter will be considered when finding similar documents.\n\nExample: `genres = action AND year > 2000`.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "showRankingScore",
+              "in": "query",
+              "description": "When `true`, includes a global `_rankingScore` field in each document showing how similar it is to the target document. The score is a value between 0 and 1, where higher values indicate greater similarity.",
+              "required": false,
+              "schema": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            {
+              "name": "showRankingScoreDetails",
+              "in": "query",
+              "description": "When `true`, includes a detailed `_rankingScoreDetails` object in each document breaking down how the similarity score was calculated. Useful for debugging and understanding why certain documents are considered more similar.",
+              "required": false,
+              "schema": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            {
+              "name": "showPerformanceDetails",
+              "in": "query",
+              "description": "When `true`, includes a `_performanceDetails` object showing the performance details of the search.",
+              "required": false,
+              "schema": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            {
+              "name": "rankingScoreThreshold",
+              "in": "query",
+              "description": "Minimum ranking score threshold (between 0.0 and 1.0) that documents must meet to be included in results. Documents with a similarity score below this threshold will be excluded. Useful for ensuring only highly similar documents are returned.",
+              "required": false,
+              "schema": {
+                "type": "number",
+                "format": "float"
+              }
+            }
+          ]
+        }
+      },
+      "/indexes/{index_uid}/settings/distinct-attribute": {
+        "put": {
+          "requestBody": {
+            "content": {
+              "text/plain": null,
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/indexes/{index_uid}/settings/facet-search": {
+        "put": {
+          "requestBody": {
+            "content": {
+              "text/plain": null,
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "/indexes/{index_uid}/settings/search-cutoff-ms": {
+        "put": {
+          "requestBody": {
+            "content": {
+              "text/plain": null,
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/indexes/{index_uid}/settings/localized-attributes": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "$ref": "#/components/schemas/LocalizedAttributesRuleView"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/indexes/{index_uid}/documents#Content-Type=application/x-ndjson": {
+        "post": {
+          "tags": [
+            "Documents"
+          ],
+          "summary": "Add or replace documents, sent as NDJSON",
+          "description": "Add a list of documents or replace them if they already exist.\n\nIf you send an already existing document (same id) the whole existing document will be overwritten by the new document. Fields previously in the document not present in the new document are removed.\n\nIf the provided index does not exist, it will be created.\n\n**Accepted content types:** `application/json`, `application/x-ndjson`, `text/csv`.\n\n**Note:** Use the reserved `_geo` object to add geo coordinates: `{\"lat\": 48.8566, \"lng\": 2.3522}`.\n\nFor a partial update see [add or update documents route](/docs/reference/api/documents/add-or-update-documents).\n\nRetrying with the same payload enqueues another task that leaves the documents in the same state. To check whether a first request was enqueued, set `customMetadata` and look for it in the tasks returned by `GET /tasks`.",
+          "operationId": "createNDJSON",
+          "parameters": [
+            {
+              "name": "index_uid",
+              "in": "path",
+              "description": "Unique identifier of the index.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              },
+              "example": "movies"
+            },
+            {
+              "name": "primaryKey",
+              "in": "query",
+              "description": "The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document. This parameter is optional and can only be set the first time documents are added to an index. Subsequent attempts to specify it will be ignored if the primary key has already been set.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "id"
+            },
+            {
+              "name": "customMetadata",
+              "in": "query",
+              "description": "A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "custom"
+            },
+            {
+              "name": "skipCreation",
+              "in": "query",
+              "description": "When set to `true`, only updates existing documents and skips creating new ones. Documents that don't already exist in the index will be ignored. This is useful for partial updates where you only want to modify existing records without adding new ones.",
+              "required": false,
+              "schema": {
+                "type": "boolean"
+              },
+              "example": true
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "responses": {
+            "202": {
+              "description": "Task successfully enqueued.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/SummarizedTaskView"
+                  },
+                  "example": {
+                    "taskUid": 147,
+                    "indexUid": null,
+                    "status": "enqueued",
+                    "type": "documentAdditionOrUpdate",
+                    "enqueuedAt": "2024-08-08T17:05:55.791772Z"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "The authorization header is missing.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ResponseError"
+                  },
+                  "example": {
+                    "message": "The Authorization header is missing. It must use the bearer authorization method.",
+                    "code": "missing_authorization_header",
+                    "type": "auth",
+                    "link": "https://docs.meilisearch.com/errors#missing_authorization_header"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Index not found.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ResponseError"
+                  },
+                  "example": {
+                    "message": "Index `movies` not found.",
+                    "code": "index_not_found",
+                    "type": "invalid_request",
+                    "link": "https://docs.meilisearch.com/errors#index_not_found"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "Bearer": [
+                "documents.add",
+                "documents.*",
+                "*"
+              ]
+            }
+          ]
+        },
+        "put": {
+          "tags": [
+            "Documents"
+          ],
+          "summary": "Add or update documents, sent as NDJSON",
+          "description": "Add a list of documents or update them if they already exist.\n\nIf you send an already existing document (same id) the old document will be only partially updated according to the fields of the new document. Thus, any fields not present in the new document are kept and remained unchanged.\n\n**Important:** Partial updates apply only to top-level fields. Updating an object attribute replaces the entire object, removing any subfields not present in the update. Dot notation in an update request creates a new flat attribute rather than updating an existing nested field.\n\nIf the provided index does not exist, it will be created.\n\n**Accepted content types:** `application/json`, `application/x-ndjson`, `text/csv`.\n\n**Note:** Use the reserved `_geo` object to add geo coordinates: `{\"lat\": 48.8566, \"lng\": 2.3522}`.\n\nTo completely overwrite a document, see [add or replace documents route](/docs/reference/api/documents/add-or-replace-documents).\n\nRetrying with the same payload enqueues another task that leaves the documents in the same state. To check whether a first request was enqueued, set `customMetadata` and look for it in the tasks returned by `GET /tasks`.",
+          "operationId": "updateNDJSON",
+          "parameters": [
+            {
+              "name": "index_uid",
+              "in": "path",
+              "description": "Unique identifier of the index.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              },
+              "example": "movies"
+            },
+            {
+              "name": "primaryKey",
+              "in": "query",
+              "description": "The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document. This parameter is optional and can only be set the first time documents are added to an index. Subsequent attempts to specify it will be ignored if the primary key has already been set.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "id"
+            },
+            {
+              "name": "customMetadata",
+              "in": "query",
+              "description": "A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "custom"
+            },
+            {
+              "name": "skipCreation",
+              "in": "query",
+              "description": "When set to `true`, only updates existing documents and skips creating new ones. Documents that don't already exist in the index will be ignored. This is useful for partial updates where you only want to modify existing records without adding new ones.",
+              "required": false,
+              "schema": {
+                "type": "boolean"
+              },
+              "example": true
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "responses": {
+            "202": {
+              "description": "Task successfully enqueued.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/SummarizedTaskView"
+                  },
+                  "example": {
+                    "taskUid": 147,
+                    "indexUid": null,
+                    "status": "enqueued",
+                    "type": "documentAdditionOrUpdate",
+                    "enqueuedAt": "2024-08-08T17:05:55.791772Z"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "The authorization header is missing.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ResponseError"
+                  },
+                  "example": {
+                    "message": "The Authorization header is missing. It must use the bearer authorization method.",
+                    "code": "missing_authorization_header",
+                    "type": "auth",
+                    "link": "https://docs.meilisearch.com/errors#missing_authorization_header"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Index not found.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ResponseError"
+                  },
+                  "example": {
+                    "message": "Index `movies` not found.",
+                    "code": "index_not_found",
+                    "type": "invalid_request",
+                    "link": "https://docs.meilisearch.com/errors#index_not_found"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "Bearer": [
+                "documents.add",
+                "documents.*",
+                "*"
+              ]
+            }
+          ]
+        }
+      },
+      "/indexes/{index_uid}/documents#Content-Type=text/csv": {
+        "post": {
+          "tags": [
+            "Documents"
+          ],
+          "summary": "Add or replace documents, sent as CSV",
+          "description": "Add a list of documents or replace them if they already exist.\n\nIf you send an already existing document (same id) the whole existing document will be overwritten by the new document. Fields previously in the document not present in the new document are removed.\n\nIf the provided index does not exist, it will be created.\n\n**Accepted content types:** `application/json`, `application/x-ndjson`, `text/csv`.\n\n**Note:** Use the reserved `_geo` object to add geo coordinates: `{\"lat\": 48.8566, \"lng\": 2.3522}`.\n\nFor a partial update see [add or update documents route](/docs/reference/api/documents/add-or-update-documents).\n\nRetrying with the same payload enqueues another task that leaves the documents in the same state. To check whether a first request was enqueued, set `customMetadata` and look for it in the tasks returned by `GET /tasks`.",
+          "operationId": "createCSV",
+          "parameters": [
+            {
+              "name": "index_uid",
+              "in": "path",
+              "description": "Unique identifier of the index.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              },
+              "example": "movies"
+            },
+            {
+              "name": "primaryKey",
+              "in": "query",
+              "description": "The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document. This parameter is optional and can only be set the first time documents are added to an index. Subsequent attempts to specify it will be ignored if the primary key has already been set.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "id"
+            },
+            {
+              "name": "csvDelimiter",
+              "in": "query",
+              "description": "Customize the CSV column delimiter when importing CSV documents. Must be a single ASCII character. Only valid when the content type is `text/csv`; using this parameter with `application/json` or `application/x-ndjson` will return an error.",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "default": ","
+              },
+              "example": ";"
+            },
+            {
+              "name": "customMetadata",
+              "in": "query",
+              "description": "A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "custom"
+            },
+            {
+              "name": "skipCreation",
+              "in": "query",
+              "description": "When set to `true`, only updates existing documents and skips creating new ones. Documents that don't already exist in the index will be ignored. This is useful for partial updates where you only want to modify existing records without adding new ones.",
+              "required": false,
+              "schema": {
+                "type": "boolean"
+              },
+              "example": true
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "responses": {
+            "202": {
+              "description": "Task successfully enqueued.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/SummarizedTaskView"
+                  },
+                  "example": {
+                    "taskUid": 147,
+                    "indexUid": null,
+                    "status": "enqueued",
+                    "type": "documentAdditionOrUpdate",
+                    "enqueuedAt": "2024-08-08T17:05:55.791772Z"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "The authorization header is missing.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ResponseError"
+                  },
+                  "example": {
+                    "message": "The Authorization header is missing. It must use the bearer authorization method.",
+                    "code": "missing_authorization_header",
+                    "type": "auth",
+                    "link": "https://docs.meilisearch.com/errors#missing_authorization_header"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Index not found.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ResponseError"
+                  },
+                  "example": {
+                    "message": "Index `movies` not found.",
+                    "code": "index_not_found",
+                    "type": "invalid_request",
+                    "link": "https://docs.meilisearch.com/errors#index_not_found"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "Bearer": [
+                "documents.add",
+                "documents.*",
+                "*"
+              ]
+            }
+          ]
+        },
+        "put": {
+          "tags": [
+            "Documents"
+          ],
+          "summary": "Add or update documents, sent as CSV",
+          "description": "Add a list of documents or update them if they already exist.\n\nIf you send an already existing document (same id) the old document will be only partially updated according to the fields of the new document. Thus, any fields not present in the new document are kept and remained unchanged.\n\n**Important:** Partial updates apply only to top-level fields. Updating an object attribute replaces the entire object, removing any subfields not present in the update. Dot notation in an update request creates a new flat attribute rather than updating an existing nested field.\n\nIf the provided index does not exist, it will be created.\n\n**Accepted content types:** `application/json`, `application/x-ndjson`, `text/csv`.\n\n**Note:** Use the reserved `_geo` object to add geo coordinates: `{\"lat\": 48.8566, \"lng\": 2.3522}`.\n\nTo completely overwrite a document, see [add or replace documents route](/docs/reference/api/documents/add-or-replace-documents).\n\nRetrying with the same payload enqueues another task that leaves the documents in the same state. To check whether a first request was enqueued, set `customMetadata` and look for it in the tasks returned by `GET /tasks`.",
+          "operationId": "updateCSV",
+          "parameters": [
+            {
+              "name": "index_uid",
+              "in": "path",
+              "description": "Unique identifier of the index.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              },
+              "example": "movies"
+            },
+            {
+              "name": "primaryKey",
+              "in": "query",
+              "description": "The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document. This parameter is optional and can only be set the first time documents are added to an index. Subsequent attempts to specify it will be ignored if the primary key has already been set.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "id"
+            },
+            {
+              "name": "csvDelimiter",
+              "in": "query",
+              "description": "Customize the CSV column delimiter when importing CSV documents. Must be a single ASCII character. Only valid when the content type is `text/csv`; using this parameter with `application/json` or `application/x-ndjson` will return an error.",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "default": ","
+              },
+              "example": ";"
+            },
+            {
+              "name": "customMetadata",
+              "in": "query",
+              "description": "A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "custom"
+            },
+            {
+              "name": "skipCreation",
+              "in": "query",
+              "description": "When set to `true`, only updates existing documents and skips creating new ones. Documents that don't already exist in the index will be ignored. This is useful for partial updates where you only want to modify existing records without adding new ones.",
+              "required": false,
+              "schema": {
+                "type": "boolean"
+              },
+              "example": true
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "responses": {
+            "202": {
+              "description": "Task successfully enqueued.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/SummarizedTaskView"
+                  },
+                  "example": {
+                    "taskUid": 147,
+                    "indexUid": null,
+                    "status": "enqueued",
+                    "type": "documentAdditionOrUpdate",
+                    "enqueuedAt": "2024-08-08T17:05:55.791772Z"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "The authorization header is missing.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ResponseError"
+                  },
+                  "example": {
+                    "message": "The Authorization header is missing. It must use the bearer authorization method.",
+                    "code": "missing_authorization_header",
+                    "type": "auth",
+                    "link": "https://docs.meilisearch.com/errors#missing_authorization_header"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Index not found.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ResponseError"
+                  },
+                  "example": {
+                    "message": "Index `movies` not found.",
+                    "code": "index_not_found",
+                    "type": "invalid_request",
+                    "link": "https://docs.meilisearch.com/errors#index_not_found"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "Bearer": [
+                "documents.add",
+                "documents.*",
+                "*"
+              ]
+            }
+          ]
+        }
+      },
+      "/indexes/{index_uid}/documents": {
+        "post": {
+          "parameters": [
+            {
+              "name": "index_uid",
+              "in": "path",
+              "description": "Unique identifier of the index.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              },
+              "example": "movies"
+            },
+            {
+              "name": "primaryKey",
+              "in": "query",
+              "description": "The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document. This parameter is optional and can only be set the first time documents are added to an index. Subsequent attempts to specify it will be ignored if the primary key has already been set.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "id"
+            },
+            {
+              "name": "customMetadata",
+              "in": "query",
+              "description": "A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "custom"
+            },
+            {
+              "name": "skipCreation",
+              "in": "query",
+              "description": "When set to `true`, only updates existing documents and skips creating new ones. Documents that don't already exist in the index will be ignored. This is useful for partial updates where you only want to modify existing records without adding new ones.",
+              "required": false,
+              "schema": {
+                "type": "boolean"
+              },
+              "example": true
+            }
+          ]
+        },
+        "put": {
+          "parameters": [
+            {
+              "name": "index_uid",
+              "in": "path",
+              "description": "Unique identifier of the index.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              },
+              "example": "movies"
+            },
+            {
+              "name": "primaryKey",
+              "in": "query",
+              "description": "The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document. This parameter is optional and can only be set the first time documents are added to an index. Subsequent attempts to specify it will be ignored if the primary key has already been set.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "id"
+            },
+            {
+              "name": "customMetadata",
+              "in": "query",
+              "description": "A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "custom"
+            },
+            {
+              "name": "skipCreation",
+              "in": "query",
+              "description": "When set to `true`, only updates existing documents and skips creating new ones. Documents that don't already exist in the index will be ignored. This is useful for partial updates where you only want to modify existing records without adding new ones.",
+              "required": false,
+              "schema": {
+                "type": "boolean"
+              },
+              "example": true
+            }
+          ]
+        }
+      },
+      "/export": {
+        "post": {
+          "responses": {
+            "202": null,
+            "200": {
+              "description": "Export successfully enqueued.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/SummarizedTaskView"
+                  },
+                  "example": {
+                    "taskUid": 1,
+                    "status": "enqueued",
+                    "type": "export",
+                    "enqueuedAt": "2021-08-11T09:25:53.000000Z"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/network": {
+        "patch": {
+          "responses": {
+            "202": {
+              "description": "A leader of a network answers with a task.",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/SummarizedTaskView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/tasks/stream": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/x-ndjson": null,
+                "text/event-stream": {
+                  "schema": {
+                    "$ref": "#/components/schemas/TaskView"
+                  }
+                }
+              }
+            }
+          },
+          "parameters": [
+            {
+              "name": "batchUids",
+              "in": "query",
+              "description": "Permits to filter tasks by their batch uid.\n\nBy default, when the `batchUids` query parameter is not set, all task uids are returned. It's possible to specify several batch uids by separating them with the `,` character.",
+              "required": false,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "u-int32",
+                  "minimum": 0
+                }
+              },
+              "example": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "name": "uids",
+              "in": "query",
+              "description": "Permits to filter tasks by their uid.\n\nBy default, when the uids query parameter is not set, all task uids are returned. It's possible to specify several uids by separating them with the `,` character.",
+              "required": false,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "u-int32",
+                  "minimum": 0
+                }
+              },
+              "example": [
+                231,
+                423,
+                598
+              ]
+            },
+            {
+              "name": "canceledBy",
+              "in": "query",
+              "description": "Permits to filter tasks using the uid of the task that canceled them. It's possible to specify several task uids by separating them with the `,` character.",
+              "required": false,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "u-int32",
+                  "minimum": 0
+                }
+              },
+              "example": [
+                374
+              ]
+            },
+            {
+              "name": "types",
+              "in": "query",
+              "description": "Permits to filter tasks by their related type.\n\nBy default, when `types` query parameter is not set, all task types are returned. It's possible to specify several types by separating them with the `,` character.",
+              "required": false,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "example": [
+                "documentAdditionOrUpdate"
+              ]
+            },
+            {
+              "name": "statuses",
+              "in": "query",
+              "description": "Permits to filter tasks by their status.\n\nBy default, when `statuses` query parameter is not set, all task statuses are returned. It's possible to specify several statuses by separating them with the `,` character.",
+              "required": false,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              },
+              "example": [
+                "succeeded",
+                "failed",
+                "canceled",
+                "enqueued",
+                "processing"
+              ]
+            },
+            {
+              "name": "indexUids",
+              "in": "query",
+              "description": "Permits to filter tasks by their related index.\n\nBy default, when `indexUids` query parameter is not set, the tasks of all the indexes are returned. It is possible to specify several indexes by separating them with the `,` character.",
+              "required": false,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "example": [
+                "movies",
+                "theater"
+              ]
+            },
+            {
+              "name": "afterEnqueuedAt",
+              "in": "query",
+              "description": "Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued after the given date. Supports RFC 3339 date format.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "2024-08-08T16:37:09.971Z"
+            },
+            {
+              "name": "beforeEnqueuedAt",
+              "in": "query",
+              "description": "Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued before the given date. Supports RFC 3339 date format.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "2024-08-08T16:37:09.971Z"
+            },
+            {
+              "name": "afterStartedAt",
+              "in": "query",
+              "description": "Permits to filter tasks based on their startedAt time. Matches tasks started after the given date. Supports RFC 3339 date format.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "2024-08-08T16:37:09.971Z"
+            },
+            {
+              "name": "beforeStartedAt",
+              "in": "query",
+              "description": "Permits to filter tasks based on their startedAt time. Matches tasks started before the given date. Supports RFC 3339 date format.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "2024-08-08T16:37:09.971Z"
+            },
+            {
+              "name": "afterFinishedAt",
+              "in": "query",
+              "description": "Permits to filter tasks based on their finishedAt time. Matches tasks finished after the given date. Supports RFC 3339 date format.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "2024-08-08T16:37:09.971Z"
+            },
+            {
+              "name": "beforeFinishedAt",
+              "in": "query",
+              "description": "Permits to filter tasks based on their finishedAt time. Matches tasks finished before the given date. Supports RFC 3339 date format.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "2024-08-08T16:37:09.971Z"
+            }
+          ]
+        }
+      },
+      "/batches/stream": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/x-ndjson": null,
+                "text/event-stream": {
+                  "schema": {
+                    "$ref": "#/components/schemas/BatchView"
+                  }
+                }
+              }
+            }
+          },
+          "parameters": [
+            {
+              "name": "batchUids",
+              "in": "query",
+              "description": "Permits to filter tasks by their batch uid.\n\nBy default, when the `batchUids` query parameter is not set, all task uids are returned. It's possible to specify several batch uids by separating them with the `,` character.",
+              "required": false,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "u-int32",
+                  "minimum": 0
+                }
+              },
+              "example": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "name": "uids",
+              "in": "query",
+              "description": "Permits to filter tasks by their uid.\n\nBy default, when the uids query parameter is not set, all task uids are returned. It's possible to specify several uids by separating them with the `,` character.",
+              "required": false,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "u-int32",
+                  "minimum": 0
+                }
+              },
+              "example": [
+                231,
+                423,
+                598
+              ]
+            },
+            {
+              "name": "canceledBy",
+              "in": "query",
+              "description": "Permits to filter tasks using the uid of the task that canceled them. It's possible to specify several task uids by separating them with the `,` character.",
+              "required": false,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "u-int32",
+                  "minimum": 0
+                }
+              },
+              "example": [
+                374
+              ]
+            },
+            {
+              "name": "types",
+              "in": "query",
+              "description": "Permits to filter tasks by their related type.\n\nBy default, when `types` query parameter is not set, all task types are returned. It's possible to specify several types by separating them with the `,` character.",
+              "required": false,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "example": [
+                "documentAdditionOrUpdate"
+              ]
+            },
+            {
+              "name": "statuses",
+              "in": "query",
+              "description": "Permits to filter tasks by their status.\n\nBy default, when `statuses` query parameter is not set, all task statuses are returned. It's possible to specify several statuses by separating them with the `,` character.",
+              "required": false,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              },
+              "example": [
+                "succeeded",
+                "failed",
+                "canceled",
+                "enqueued",
+                "processing"
+              ]
+            },
+            {
+              "name": "indexUids",
+              "in": "query",
+              "description": "Permits to filter tasks by their related index.\n\nBy default, when `indexUids` query parameter is not set, the tasks of all the indexes are returned. It is possible to specify several indexes by separating them with the `,` character.",
+              "required": false,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "example": [
+                "movies",
+                "theater"
+              ]
+            },
+            {
+              "name": "afterEnqueuedAt",
+              "in": "query",
+              "description": "Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued after the given date. Supports RFC 3339 date format.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "2024-08-08T16:37:09.971Z"
+            },
+            {
+              "name": "beforeEnqueuedAt",
+              "in": "query",
+              "description": "Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued before the given date. Supports RFC 3339 date format.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "2024-08-08T16:37:09.971Z"
+            },
+            {
+              "name": "afterStartedAt",
+              "in": "query",
+              "description": "Permits to filter tasks based on their startedAt time. Matches tasks started after the given date. Supports RFC 3339 date format.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "2024-08-08T16:37:09.971Z"
+            },
+            {
+              "name": "beforeStartedAt",
+              "in": "query",
+              "description": "Permits to filter tasks based on their startedAt time. Matches tasks started before the given date. Supports RFC 3339 date format.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "2024-08-08T16:37:09.971Z"
+            },
+            {
+              "name": "afterFinishedAt",
+              "in": "query",
+              "description": "Permits to filter tasks based on their finishedAt time. Matches tasks finished after the given date. Supports RFC 3339 date format.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "2024-08-08T16:37:09.971Z"
+            },
+            {
+              "name": "beforeFinishedAt",
+              "in": "query",
+              "description": "Permits to filter tasks based on their finishedAt time. Matches tasks finished before the given date. Supports RFC 3339 date format.",
+              "required": false,
+              "schema": {
+                "type": "string"
+              },
+              "example": "2024-08-08T16:37:09.971Z"
+            }
+          ]
+        }
+      },
+      "/chats/{workspace_uid}/chat/completions": {
+        "post": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": null,
+                "text/event-stream": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ChatCompletionChunk"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/tasks/{task_id}/documents": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/x-ndjson": null,
+                "application/octet-stream": {
+                  "schema": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/logs/stream": {
+        "post": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": null,
+                "application/octet-stream": {
+                  "schema": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/chats": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Chats"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/chats/{workspace_uid}": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Chat"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/chats/{workspace_uid}/settings": {
+        "get": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ChatWorkspaceSettings"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "patch": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ChatWorkspaceSettings"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "delete": {
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ChatWorkspaceSettings"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "ChatCompletionChunkFunction": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "arguments": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "ChatCompletionChunkToolCall": {
+          "type": "object",
+          "required": [
+            "index"
+          ],
+          "properties": {
+            "index": {
+              "type": "integer"
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "function": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/ChatCompletionChunkFunction"
+                }
+              ]
+            }
+          }
+        },
+        "ChatCompletionChunkDelta": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "role": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "content": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "refusal": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tool_calls": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "$ref": "#/components/schemas/ChatCompletionChunkToolCall"
+              }
+            }
+          }
+        },
+        "ChatCompletionChunkChoice": {
+          "type": "object",
+          "required": [
+            "index",
+            "delta"
+          ],
+          "properties": {
+            "index": {
+              "type": "integer"
+            },
+            "finish_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "delta": {
+              "$ref": "#/components/schemas/ChatCompletionChunkDelta"
+            }
+          }
+        },
+        "ChatCompletionChunk": {
+          "type": "object",
+          "required": [
+            "id",
+            "choices",
+            "created",
+            "model",
+            "object"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "created": {
+              "type": "integer"
+            },
+            "model": {
+              "type": "string"
+            },
+            "object": {
+              "type": "string"
+            },
+            "service_tier": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "system_fingerprint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "usage": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/CompletionUsage"
+                }
+              ]
+            },
+            "choices": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ChatCompletionChunkChoice"
+              }
+            }
+          }
+        },
+        "Chat": {
+          "type": "object",
+          "required": [
+            "uid"
+          ],
+          "properties": {
+            "uid": {
+              "type": "string"
+            }
+          }
+        },
+        "Chats": {
+          "type": "object",
+          "required": [
+            "results",
+            "offset",
+            "limit",
+            "total"
+          ],
+          "properties": {
+            "results": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Chat"
+              }
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "limit": {
+              "type": "integer"
+            },
+            "total": {
+              "type": "integer"
+            }
+          }
+        },
+        "SettingEmbeddingSettings": {
+          "type": null,
+          "properties": null,
+          "required": null,
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "description": "Embedder configuration for [AI-powered / hybrid search](https://www.meilisearch.com/docs/learn/ai_powered_search/getting_started_with_ai_search).",
+              "properties": {
+                "source": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EmbedderSource",
+                      "description": "Embedding provider.\n\n- `openAi`: integration with OpenAI. Use `rest` for OpenAI-like APIs.\n- `huggingFace`: download a model from [Hugging Face](https://huggingface.co/), then compute embeddings on the local CPU/GPU.\n- `ollama`: integration with [ollama](https://ollama.com/).\n- `rest`: configurable integration with a remote embedder via its REST API.\n- `composite`: combine two embedding providers at indexing and search time. The generated embeddings must be **exactly the same** regardless of the embedding provider. Requires the `compositeEmbedders` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).\n- `userProvided`: manually provide embeddings in documents.\n\n- Determines which other fields are required or allowed.\n- \ud83c\udfd7\ufe0f Changing the value of this parameter always regenerates embeddings."
+                    }
+                  ],
+                  "default": "openAi"
+                },
+                "model": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Model name.\n\n- Available for `openAi`, `huggingFace`, `ollama`.\n- Mandatory for `ollama`.\n- For `openAi`/`huggingFace` optional with defaults.\n- \ud83c\udfd7\ufe0f Changing the value of this parameter always regenerates embeddings.",
+                  "example": "text-embedding-3-small"
+                },
+                "revision": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Model revision (e.g. Hugging Face commit SHA).\n\n- Only available for `huggingFace`.\n- If unset, latest is used.\n- \ud83c\udfd7\ufe0f Changing the value of this parameter always regenerates embeddings"
+                },
+                "pooling": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OverridePooling",
+                      "description": "Pooling method when computing embedding locally.\n\n- Only available for `huggingFace`.\n- `useModel`: automatically determine the pooling method depending on the chosen model (recommended).\n- `forceMean`: always use mean pooling.\n- `forceCls`: always use CLS pooling.\n- \ud83c\udfd7\ufe0f Changing the value of this parameter always regenerates embeddings"
+                    }
+                  ],
+                  "default": "useModel"
+                },
+                "apiKey": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "API key sent to the embedder.\n\n- If not set for source `openAi`, the key is read from the `OPENAI_API_KEY` then `MEILI_OPENAI_API_KEY` environment variables.\n- If not set for other sources, no bearer token is sent.\n- This setting is partially hidden when returned by the settings\n- \ud83c\udf31 Changing the value of this parameter never regenerates embeddings"
+                },
+                "dimensions": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Number of dimensions of the embedding vectors.\n\n- Available for `userProvided`, `openAi`, `ollama`, `rest`.\n- Mandatory for `userProvided`.\n- For `openAi`/`ollama`/`rest` inferred if omitted.\n- \ud83c\udfd7\ufe0f For `openAi`, changing the value of this parameter always regenerates embeddings\n- \ud83c\udf31 For other sources, changing the value of this parameter never regenerates embeddings",
+                  "example": 1536,
+                  "minimum": 0
+                },
+                "binaryQuantized": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "When true, vectors are stored as 1-bit (smaller, faster, less precise).\n\n- Available for all sources.\n- Irreversible once enabled.\n- \ud83c\udfd7\ufe0f When set to true, embeddings are not regenerated, but they are binary quantized, which takes time."
+                },
+                "documentTemplate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "[Liquid template](https://shopify.github.io/liquid/) to build the text sent to the embedder for each document.\n\n- Available for `openAi`, `huggingFace`, `ollama`, `rest`.\n- \ud83c\udfd7\ufe0f When modified, embeddings are regenerated for documents whose rendering through the template produces a different text.",
+                  "example": "{{doc.title}}: {{doc.overview}}"
+                },
+                "documentTemplateMaxBytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Max size in bytes of the rendered document template.\n\nLonger output is truncated.\n\n- Available for `openAi`, `huggingFace`, `ollama`, `rest`.\n- \ud83c\udfd7\ufe0f When increased, embeddings are regenerated for documents whose rendering through the template produces a different text.\n- \ud83c\udf31 When decreased, embeddings are never regenerated",
+                  "default": 400,
+                  "example": 400,
+                  "minimum": 0
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "URL of the embedder API.\n\n- Mandatory for `rest`. Optional for `openAi` and `ollama`.\n- \ud83c\udf31 When modified for `openAi``, embeddings are never regenerated\n- \ud83c\udfd7\ufe0f When modified for `ollama` and `rest`, embeddings are always regenerated\n- If targetting URL resolving to a non-global IP (such as `localhost`), make sure that `--experimental-allowed-ip-networks` allows it. For details on how use this parameter, refer to [this documentation](https://www.meilisearch.com/docs/learn/self_hosted/configure_meilisearch_at_launch#allow-requests-to-private-networks).",
+                  "example": "http://localhost:11434/api/embeddings"
+                },
+                "indexingFragments": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Fragments (with [Liquid](https://shopify.github.io/liquid/)) sent to the embedder at indexing time.\n\nFor `rest` with multimodal; key is fragment name, value the payload.\n\nSee also [Image search with multimodal embeddings](https://www.meilisearch.com/docs/learn/ai_powered_search/image_search_with_multimodal_embeddings)\n\n- \ud83c\udfd7\ufe0f When a fragment is deleted by passing `null` to its name, the corresponding embeddings are removed from documents.\n- \ud83c\udfd7\ufe0f When a fragment is modified, the corresponding embeddings are regenerated if their rendered version changes.\n\nRequires the `multimodal` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).",
+                  "default": {},
+                  "additionalProperties": {},
+                  "propertyNames": {
+                    "type": "string"
+                  }
+                },
+                "searchFragments": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Fragments (with [Liquid](https://shopify.github.io/liquid/)) sent to the embedder at search time.\n\nFor `rest` with multimodal.\n\nSee also [Image search with multimodal embeddings](https://www.meilisearch.com/docs/learn/ai_powered_search/image_search_with_multimodal_embeddings)\n\n- \ud83c\udf31 Changing the value of this parameter never regenerates embeddings\n\nRequires the `multimodal` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features).",
+                  "default": {},
+                  "additionalProperties": {},
+                  "propertyNames": {
+                    "type": "string"
+                  }
+                },
+                "request": {
+                  "description": "Request body template for `rest` embedder.\n\nSee also [Configure a REST embedder](https://www.meilisearch.com/docs/learn/ai_powered_search/configure_rest_embedder)\n\n- Use `\"{{text}}\"` for the input.\n- Mandatory for `rest`.\n- \ud83c\udfd7\ufe0f Changing the value of this parameter always regenerates embeddings"
+                },
+                "response": {
+                  "description": "Response template for `rest` embedder.\n\nSee also [Configure a REST embedder](https://www.meilisearch.com/docs/learn/ai_powered_search/configure_rest_embedder)\n\n- Use `\"{{embedding}}\"` where the embedding array is.\n- Mandatory for `rest`."
+                },
+                "headers": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Extra HTTP headers sent to the embedder.\n\n- Available for `rest`.\n- \ud83c\udf31 Changing the value of this parameter never regenerates embeddings",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "propertyNames": {
+                    "type": "string"
+                  }
+                },
+                "searchEmbedder": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SubEmbeddingSettings",
+                      "description": "Embedder used at search time when using a composite embedder.\n\nSame sub-parameters as a top-level embedder (`source`, `model`, `url`, etc.); no `documentTemplate`/`documentTemplateMaxBytes`.\n\nRequires the `compositeEmbedders` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features)."
+                    }
+                  ]
+                },
+                "indexingEmbedder": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SubEmbeddingSettings",
+                      "description": "Embedder used at indexing time when using a composite embedder.\n\nSame sub-parameters as a top-level embedder (`source`, `model`, `documentTemplate`, `url`, etc.).\n\nRequires the `compositeEmbedders` experimental feature. See [how to enable experimental features](https://www.meilisearch.com/docs/capabilities/platform/management/experimental_features)."
+                    }
+                  ]
+                },
+                "distribution": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DistributionShift",
+                      "description": "Affine transform (mean, sigma) applied to the semantic score to make it more comparable with the ranking score.\n\nSee also [this article](https://www.meilisearch.com/blog/fixing-hybrid-search#making-the-scores-comparable).\n\n- Available for all sources.\n- \ud83c\udf31 Changing the value of this parameter never regenerates embeddings"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

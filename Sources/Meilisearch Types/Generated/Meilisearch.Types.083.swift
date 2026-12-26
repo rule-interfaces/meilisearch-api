@@ -1,0 +1,28 @@
+public import JSON
+
+extension Meilisearch {
+    public enum ChatCompletionRequestUserMessageContent: Hashable, Sendable, JSON.Coded {
+        indirect case text(String)
+        indirect case list([Meilisearch.ChatCompletionRequestUserMessageContentPart])
+        case other(JSON)
+    }
+}
+
+extension Meilisearch.ChatCompletionRequestUserMessageContent {
+    public static var coder: Meilisearch.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isString { return .text(try String.coder.parse(json: json)) }
+                if json.isArray { return .list(try JSON.Array(Meilisearch.ChatCompletionRequestUserMessageContentPart.coder).parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .text(let value): try String.coder.json(value)
+                case .list(let value): try JSON.Array(Meilisearch.ChatCompletionRequestUserMessageContentPart.coder).json(value)
+                case .other(let value): value
+                }
+            }
+        )
+    }
+}
