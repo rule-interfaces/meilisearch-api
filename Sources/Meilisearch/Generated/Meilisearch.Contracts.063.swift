@@ -44,10 +44,10 @@ extension MeilisearchContracts.API.Tasks.Delete: HTTP.Operation {
         "tasks"
         HTTP.Query.form(
             MeilisearchContracts.API.Tasks.Request.DeleteQuery.self
-        ).atLeast(1, "uids") { $0.uids?.count }.atLeast(1, "batchUids") { $0.batchUids?.count }.atLeast(
+        ).minimum(1, "uids") { $0.uids?.count }.minimum(1, "batchUids") { $0.batchUids?.count }.minimum(
             1,
             "canceledBy"
-        ) { $0.canceledBy?.count }.atLeast(1, "types") { $0.types?.count }.atLeast(1, "statuses") { $0.statuses?.count }.atLeast(1, "indexUids") {
+        ) { $0.canceledBy?.count }.minimum(1, "types") { $0.types?.count }.minimum(1, "statuses") { $0.statuses?.count }.minimum(1, "indexUids") {
             $0.indexUids?.count
         }
     }
