@@ -15,11 +15,7 @@
     "GET /chats": "list",
     "GET /webhooks": "list",
     "PUT /indexes/{index_uid}/documents": "update",
-    "POST /indexes/{index_uid}/documents": "create",
-    "POST /indexes/{index_uid}/documents#Content-Type=application/x-ndjson": "createNDJSON",
-    "POST /indexes/{index_uid}/documents#Content-Type=text/csv": "createCSV",
-    "PUT /indexes/{index_uid}/documents#Content-Type=application/x-ndjson": "updateNDJSON",
-    "PUT /indexes/{index_uid}/documents#Content-Type=text/csv": "updateCSV"
+    "POST /indexes/{index_uid}/documents": "create"
   },
   "steps": {
     "/indexes/{index_uid}": "index",
@@ -307,512 +303,6 @@
           }
         }
       },
-      "/indexes/{index_uid}/documents#Content-Type=application/x-ndjson": {
-        "post": {
-          "tags": [
-            "Documents"
-          ],
-          "summary": "Add or replace documents, sent as NDJSON",
-          "description": "Add a list of documents or replace them if they already exist.\n\nIf you send an already existing document (same id) the whole existing document will be overwritten by the new document. Fields previously in the document not present in the new document are removed.\n\nIf the provided index does not exist, it will be created.\n\n**Accepted content types:** `application/json`, `application/x-ndjson`, `text/csv`.\n\n**Note:** Use the reserved `_geo` object to add geo coordinates: `{\"lat\": 48.8566, \"lng\": 2.3522}`.\n\nFor a partial update see [add or update documents route](/docs/reference/api/documents/add-or-update-documents).\n\nRetrying with the same payload enqueues another task that leaves the documents in the same state. To check whether a first request was enqueued, set `customMetadata` and look for it in the tasks returned by `GET /tasks`.",
-          "operationId": "createNDJSON",
-          "parameters": [
-            {
-              "name": "index_uid",
-              "in": "path",
-              "description": "Unique identifier of the index.",
-              "required": true,
-              "schema": {
-                "type": "string"
-              },
-              "example": "movies"
-            },
-            {
-              "name": "primaryKey",
-              "in": "query",
-              "description": "The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document. This parameter is optional and can only be set the first time documents are added to an index. Subsequent attempts to specify it will be ignored if the primary key has already been set.",
-              "required": false,
-              "schema": {
-                "type": "string"
-              },
-              "example": "id"
-            },
-            {
-              "name": "customMetadata",
-              "in": "query",
-              "description": "A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.",
-              "required": false,
-              "schema": {
-                "type": "string"
-              },
-              "example": "custom"
-            },
-            {
-              "name": "skipCreation",
-              "in": "query",
-              "description": "When set to `true`, only updates existing documents and skips creating new ones. Documents that don't already exist in the index will be ignored. This is useful for partial updates where you only want to modify existing records without adding new ones.",
-              "required": false,
-              "schema": {
-                "type": "boolean"
-              },
-              "example": true
-            }
-          ],
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/x-ndjson": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "responses": {
-            "202": {
-              "description": "Task successfully enqueued.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/SummarizedTaskView"
-                  },
-                  "example": {
-                    "taskUid": 147,
-                    "indexUid": null,
-                    "status": "enqueued",
-                    "type": "documentAdditionOrUpdate",
-                    "enqueuedAt": "2024-08-08T17:05:55.791772Z"
-                  }
-                }
-              }
-            },
-            "401": {
-              "description": "The authorization header is missing.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/ResponseError"
-                  },
-                  "example": {
-                    "message": "The Authorization header is missing. It must use the bearer authorization method.",
-                    "code": "missing_authorization_header",
-                    "type": "auth",
-                    "link": "https://docs.meilisearch.com/errors#missing_authorization_header"
-                  }
-                }
-              }
-            },
-            "404": {
-              "description": "Index not found.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/ResponseError"
-                  },
-                  "example": {
-                    "message": "Index `movies` not found.",
-                    "code": "index_not_found",
-                    "type": "invalid_request",
-                    "link": "https://docs.meilisearch.com/errors#index_not_found"
-                  }
-                }
-              }
-            }
-          },
-          "security": [
-            {
-              "Bearer": [
-                "documents.add",
-                "documents.*",
-                "*"
-              ]
-            }
-          ]
-        },
-        "put": {
-          "tags": [
-            "Documents"
-          ],
-          "summary": "Add or update documents, sent as NDJSON",
-          "description": "Add a list of documents or update them if they already exist.\n\nIf you send an already existing document (same id) the old document will be only partially updated according to the fields of the new document. Thus, any fields not present in the new document are kept and remained unchanged.\n\n**Important:** Partial updates apply only to top-level fields. Updating an object attribute replaces the entire object, removing any subfields not present in the update. Dot notation in an update request creates a new flat attribute rather than updating an existing nested field.\n\nIf the provided index does not exist, it will be created.\n\n**Accepted content types:** `application/json`, `application/x-ndjson`, `text/csv`.\n\n**Note:** Use the reserved `_geo` object to add geo coordinates: `{\"lat\": 48.8566, \"lng\": 2.3522}`.\n\nTo completely overwrite a document, see [add or replace documents route](/docs/reference/api/documents/add-or-replace-documents).\n\nRetrying with the same payload enqueues another task that leaves the documents in the same state. To check whether a first request was enqueued, set `customMetadata` and look for it in the tasks returned by `GET /tasks`.",
-          "operationId": "updateNDJSON",
-          "parameters": [
-            {
-              "name": "index_uid",
-              "in": "path",
-              "description": "Unique identifier of the index.",
-              "required": true,
-              "schema": {
-                "type": "string"
-              },
-              "example": "movies"
-            },
-            {
-              "name": "primaryKey",
-              "in": "query",
-              "description": "The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document. This parameter is optional and can only be set the first time documents are added to an index. Subsequent attempts to specify it will be ignored if the primary key has already been set.",
-              "required": false,
-              "schema": {
-                "type": "string"
-              },
-              "example": "id"
-            },
-            {
-              "name": "customMetadata",
-              "in": "query",
-              "description": "A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.",
-              "required": false,
-              "schema": {
-                "type": "string"
-              },
-              "example": "custom"
-            },
-            {
-              "name": "skipCreation",
-              "in": "query",
-              "description": "When set to `true`, only updates existing documents and skips creating new ones. Documents that don't already exist in the index will be ignored. This is useful for partial updates where you only want to modify existing records without adding new ones.",
-              "required": false,
-              "schema": {
-                "type": "boolean"
-              },
-              "example": true
-            }
-          ],
-          "requestBody": {
-            "required": true,
-            "content": {
-              "application/x-ndjson": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "responses": {
-            "202": {
-              "description": "Task successfully enqueued.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/SummarizedTaskView"
-                  },
-                  "example": {
-                    "taskUid": 147,
-                    "indexUid": null,
-                    "status": "enqueued",
-                    "type": "documentAdditionOrUpdate",
-                    "enqueuedAt": "2024-08-08T17:05:55.791772Z"
-                  }
-                }
-              }
-            },
-            "401": {
-              "description": "The authorization header is missing.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/ResponseError"
-                  },
-                  "example": {
-                    "message": "The Authorization header is missing. It must use the bearer authorization method.",
-                    "code": "missing_authorization_header",
-                    "type": "auth",
-                    "link": "https://docs.meilisearch.com/errors#missing_authorization_header"
-                  }
-                }
-              }
-            },
-            "404": {
-              "description": "Index not found.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/ResponseError"
-                  },
-                  "example": {
-                    "message": "Index `movies` not found.",
-                    "code": "index_not_found",
-                    "type": "invalid_request",
-                    "link": "https://docs.meilisearch.com/errors#index_not_found"
-                  }
-                }
-              }
-            }
-          },
-          "security": [
-            {
-              "Bearer": [
-                "documents.add",
-                "documents.*",
-                "*"
-              ]
-            }
-          ]
-        }
-      },
-      "/indexes/{index_uid}/documents#Content-Type=text/csv": {
-        "post": {
-          "tags": [
-            "Documents"
-          ],
-          "summary": "Add or replace documents, sent as CSV",
-          "description": "Add a list of documents or replace them if they already exist.\n\nIf you send an already existing document (same id) the whole existing document will be overwritten by the new document. Fields previously in the document not present in the new document are removed.\n\nIf the provided index does not exist, it will be created.\n\n**Accepted content types:** `application/json`, `application/x-ndjson`, `text/csv`.\n\n**Note:** Use the reserved `_geo` object to add geo coordinates: `{\"lat\": 48.8566, \"lng\": 2.3522}`.\n\nFor a partial update see [add or update documents route](/docs/reference/api/documents/add-or-update-documents).\n\nRetrying with the same payload enqueues another task that leaves the documents in the same state. To check whether a first request was enqueued, set `customMetadata` and look for it in the tasks returned by `GET /tasks`.",
-          "operationId": "createCSV",
-          "parameters": [
-            {
-              "name": "index_uid",
-              "in": "path",
-              "description": "Unique identifier of the index.",
-              "required": true,
-              "schema": {
-                "type": "string"
-              },
-              "example": "movies"
-            },
-            {
-              "name": "primaryKey",
-              "in": "query",
-              "description": "The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document. This parameter is optional and can only be set the first time documents are added to an index. Subsequent attempts to specify it will be ignored if the primary key has already been set.",
-              "required": false,
-              "schema": {
-                "type": "string"
-              },
-              "example": "id"
-            },
-            {
-              "name": "csvDelimiter",
-              "in": "query",
-              "description": "Customize the CSV column delimiter when importing CSV documents. Must be a single ASCII character. Only valid when the content type is `text/csv`; using this parameter with `application/json` or `application/x-ndjson` will return an error.",
-              "required": false,
-              "schema": {
-                "type": "string",
-                "default": ","
-              },
-              "example": ";"
-            },
-            {
-              "name": "customMetadata",
-              "in": "query",
-              "description": "A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.",
-              "required": false,
-              "schema": {
-                "type": "string"
-              },
-              "example": "custom"
-            },
-            {
-              "name": "skipCreation",
-              "in": "query",
-              "description": "When set to `true`, only updates existing documents and skips creating new ones. Documents that don't already exist in the index will be ignored. This is useful for partial updates where you only want to modify existing records without adding new ones.",
-              "required": false,
-              "schema": {
-                "type": "boolean"
-              },
-              "example": true
-            }
-          ],
-          "requestBody": {
-            "required": true,
-            "content": {
-              "text/csv": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "responses": {
-            "202": {
-              "description": "Task successfully enqueued.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/SummarizedTaskView"
-                  },
-                  "example": {
-                    "taskUid": 147,
-                    "indexUid": null,
-                    "status": "enqueued",
-                    "type": "documentAdditionOrUpdate",
-                    "enqueuedAt": "2024-08-08T17:05:55.791772Z"
-                  }
-                }
-              }
-            },
-            "401": {
-              "description": "The authorization header is missing.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/ResponseError"
-                  },
-                  "example": {
-                    "message": "The Authorization header is missing. It must use the bearer authorization method.",
-                    "code": "missing_authorization_header",
-                    "type": "auth",
-                    "link": "https://docs.meilisearch.com/errors#missing_authorization_header"
-                  }
-                }
-              }
-            },
-            "404": {
-              "description": "Index not found.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/ResponseError"
-                  },
-                  "example": {
-                    "message": "Index `movies` not found.",
-                    "code": "index_not_found",
-                    "type": "invalid_request",
-                    "link": "https://docs.meilisearch.com/errors#index_not_found"
-                  }
-                }
-              }
-            }
-          },
-          "security": [
-            {
-              "Bearer": [
-                "documents.add",
-                "documents.*",
-                "*"
-              ]
-            }
-          ]
-        },
-        "put": {
-          "tags": [
-            "Documents"
-          ],
-          "summary": "Add or update documents, sent as CSV",
-          "description": "Add a list of documents or update them if they already exist.\n\nIf you send an already existing document (same id) the old document will be only partially updated according to the fields of the new document. Thus, any fields not present in the new document are kept and remained unchanged.\n\n**Important:** Partial updates apply only to top-level fields. Updating an object attribute replaces the entire object, removing any subfields not present in the update. Dot notation in an update request creates a new flat attribute rather than updating an existing nested field.\n\nIf the provided index does not exist, it will be created.\n\n**Accepted content types:** `application/json`, `application/x-ndjson`, `text/csv`.\n\n**Note:** Use the reserved `_geo` object to add geo coordinates: `{\"lat\": 48.8566, \"lng\": 2.3522}`.\n\nTo completely overwrite a document, see [add or replace documents route](/docs/reference/api/documents/add-or-replace-documents).\n\nRetrying with the same payload enqueues another task that leaves the documents in the same state. To check whether a first request was enqueued, set `customMetadata` and look for it in the tasks returned by `GET /tasks`.",
-          "operationId": "updateCSV",
-          "parameters": [
-            {
-              "name": "index_uid",
-              "in": "path",
-              "description": "Unique identifier of the index.",
-              "required": true,
-              "schema": {
-                "type": "string"
-              },
-              "example": "movies"
-            },
-            {
-              "name": "primaryKey",
-              "in": "query",
-              "description": "The [primary key](https://www.meilisearch.com/docs/learn/getting_started/primary_key) field for uniquely identifying each document. This parameter is optional and can only be set the first time documents are added to an index. Subsequent attempts to specify it will be ignored if the primary key has already been set.",
-              "required": false,
-              "schema": {
-                "type": "string"
-              },
-              "example": "id"
-            },
-            {
-              "name": "csvDelimiter",
-              "in": "query",
-              "description": "Customize the CSV column delimiter when importing CSV documents. Must be a single ASCII character. Only valid when the content type is `text/csv`; using this parameter with `application/json` or `application/x-ndjson` will return an error.",
-              "required": false,
-              "schema": {
-                "type": "string",
-                "default": ","
-              },
-              "example": ";"
-            },
-            {
-              "name": "customMetadata",
-              "in": "query",
-              "description": "A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.",
-              "required": false,
-              "schema": {
-                "type": "string"
-              },
-              "example": "custom"
-            },
-            {
-              "name": "skipCreation",
-              "in": "query",
-              "description": "When set to `true`, only updates existing documents and skips creating new ones. Documents that don't already exist in the index will be ignored. This is useful for partial updates where you only want to modify existing records without adding new ones.",
-              "required": false,
-              "schema": {
-                "type": "boolean"
-              },
-              "example": true
-            }
-          ],
-          "requestBody": {
-            "required": true,
-            "content": {
-              "text/csv": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "responses": {
-            "202": {
-              "description": "Task successfully enqueued.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/SummarizedTaskView"
-                  },
-                  "example": {
-                    "taskUid": 147,
-                    "indexUid": null,
-                    "status": "enqueued",
-                    "type": "documentAdditionOrUpdate",
-                    "enqueuedAt": "2024-08-08T17:05:55.791772Z"
-                  }
-                }
-              }
-            },
-            "401": {
-              "description": "The authorization header is missing.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/ResponseError"
-                  },
-                  "example": {
-                    "message": "The Authorization header is missing. It must use the bearer authorization method.",
-                    "code": "missing_authorization_header",
-                    "type": "auth",
-                    "link": "https://docs.meilisearch.com/errors#missing_authorization_header"
-                  }
-                }
-              }
-            },
-            "404": {
-              "description": "Index not found.",
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/ResponseError"
-                  },
-                  "example": {
-                    "message": "Index `movies` not found.",
-                    "code": "index_not_found",
-                    "type": "invalid_request",
-                    "link": "https://docs.meilisearch.com/errors#index_not_found"
-                  }
-                }
-              }
-            }
-          },
-          "security": [
-            {
-              "Bearer": [
-                "documents.add",
-                "documents.*",
-                "*"
-              ]
-            }
-          ]
-        }
-      },
       "/indexes/{index_uid}/documents": {
         "post": {
           "parameters": [
@@ -837,6 +327,20 @@
               "example": "id"
             },
             {
+              "name": "csvDelimiter",
+              "in": "query",
+              "description": "Customize the CSV column delimiter when importing CSV documents. Must be a single ASCII character. Only valid when the content type is `text/csv`; using this parameter with `application/json` or `application/x-ndjson` will return an error.",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "default": ","
+              },
+              "example": ";",
+              "x-content-types": [
+                "text/csv"
+              ]
+            },
+            {
               "name": "customMetadata",
               "in": "query",
               "description": "A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.",
@@ -856,7 +360,21 @@
               },
               "example": true
             }
-          ]
+          ],
+          "requestBody": {
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         },
         "put": {
           "parameters": [
@@ -881,6 +399,20 @@
               "example": "id"
             },
             {
+              "name": "csvDelimiter",
+              "in": "query",
+              "description": "Customize the CSV column delimiter when importing CSV documents. Must be a single ASCII character. Only valid when the content type is `text/csv`; using this parameter with `application/json` or `application/x-ndjson` will return an error.",
+              "required": false,
+              "schema": {
+                "type": "string",
+                "default": ","
+              },
+              "example": ";",
+              "x-content-types": [
+                "text/csv"
+              ]
+            },
+            {
               "name": "customMetadata",
               "in": "query",
               "description": "A string that can be used to identify and filter tasks. This metadata is stored with the task and returned in task responses. Useful for tracking tasks from external systems or associating tasks with specific operations in your application.",
@@ -900,7 +432,21 @@
               },
               "example": true
             }
-          ]
+          ],
+          "requestBody": {
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       },
       "/export": {

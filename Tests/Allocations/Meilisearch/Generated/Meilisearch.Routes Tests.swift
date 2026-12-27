@@ -38,8 +38,8 @@
             Self.record("MeilisearchContracts.API.Indexes.Documents.Get.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Indexes.Documents.Get.route) }
             Self.record("MeilisearchContracts.API.Indexes.Documents.DeleteOne.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Indexes.Documents.DeleteOne.route) }
             Self.record("MeilisearchContracts.API.Indexes.Documents.CreateNDJSON.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Indexes.Documents.CreateNDJSON.route) }
-            Self.record("MeilisearchContracts.API.Indexes.Documents.UpdateNDJSON.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Indexes.Documents.UpdateNDJSON.route) }
             Self.record("MeilisearchContracts.API.Indexes.Documents.CreateCSV.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Indexes.Documents.CreateCSV.route) }
+            Self.record("MeilisearchContracts.API.Indexes.Documents.UpdateNDJSON.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Indexes.Documents.UpdateNDJSON.route) }
             Self.record("MeilisearchContracts.API.Indexes.Documents.UpdateCSV.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Indexes.Documents.UpdateCSV.route) }
             Self.record("MeilisearchContracts.API.Indexes.Search.Get.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Indexes.Search.Get.route) }
             Self.record("MeilisearchContracts.API.Indexes.Search.Create.route", expected: 3) { Benchmark.consume(MeilisearchContracts.API.Indexes.Search.Create.route) }

@@ -33,16 +33,16 @@ extension MeilisearchContracts.API.Indexes {
             func createNDJSON(
                 indexUid: String,
                 _ query: MeilisearchContracts.API.Indexes.Documents.Request.CreateNDJSONQuery,
-                _ request: String
-            ) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView
-            func updateNDJSON(
-                indexUid: String,
-                _ query: MeilisearchContracts.API.Indexes.Documents.Request.UpdateNDJSONQuery,
-                _ request: String
+                _ request: [Byte]
             ) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView
             func createCSV(
                 indexUid: String,
                 _ query: MeilisearchContracts.API.Indexes.Documents.Request.CreateCSVQuery,
+                _ request: [Byte]
+            ) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView
+            func updateNDJSON(
+                indexUid: String,
+                _ query: MeilisearchContracts.API.Indexes.Documents.Request.UpdateNDJSONQuery,
                 _ request: [Byte]
             ) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView
             func updateCSV(
@@ -135,20 +135,7 @@ extension MeilisearchContracts.API.Indexes.Documents.CreateNDJSON: HTTP.Operatio
         "documents"
         HTTP.Header.Exact<HTTP.Router.Request>(.init(unchecked: "Content-Type"), .init(unchecked: "application/x-ndjson"))
         HTTP.Query.form(MeilisearchContracts.API.Indexes.Documents.Request.CreateNDJSONQuery.self)
-        HTTP.Body.json(String.self, type: "application", subtype: "x-ndjson")
-    }
-}
-
-extension MeilisearchContracts.API.Indexes.Documents.UpdateNDJSON: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "indexes"
-        \.indexUid
-        "documents"
-        HTTP.Header.Exact<HTTP.Router.Request>(.init(unchecked: "Content-Type"), .init(unchecked: "application/x-ndjson"))
-        HTTP.Query.form(MeilisearchContracts.API.Indexes.Documents.Request.UpdateNDJSONQuery.self)
-        HTTP.Body.json(String.self, type: "application", subtype: "x-ndjson")
+        HTTP.Body.Coded(HTTP.Body.Octets(type: "application", subtype: "x-ndjson"))
     }
 }
 
@@ -162,6 +149,19 @@ extension MeilisearchContracts.API.Indexes.Documents.CreateCSV: HTTP.Operation {
         HTTP.Header.Exact<HTTP.Router.Request>(.init(unchecked: "Content-Type"), .init(unchecked: "text/csv"))
         HTTP.Query.form(MeilisearchContracts.API.Indexes.Documents.Request.CreateCSVQuery.self)
         HTTP.Body.Coded(HTTP.Body.Octets(type: "text", subtype: "csv"))
+    }
+}
+
+extension MeilisearchContracts.API.Indexes.Documents.UpdateNDJSON: HTTP.Operation {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .put
+        "indexes"
+        \.indexUid
+        "documents"
+        HTTP.Header.Exact<HTTP.Router.Request>(.init(unchecked: "Content-Type"), .init(unchecked: "application/x-ndjson"))
+        HTTP.Query.form(MeilisearchContracts.API.Indexes.Documents.Request.UpdateNDJSONQuery.self)
+        HTTP.Body.Coded(HTTP.Body.Octets(type: "application", subtype: "x-ndjson"))
     }
 }
 
@@ -315,24 +315,6 @@ extension MeilisearchContracts.API.Indexes.Documents.Request {
 
 extension MeilisearchContracts.API.Indexes.Documents.Request {
     @Form(keys: .snake, arrays: .repeated)
-    public struct UpdateNDJSONQuery: Hashable, Sendable, Form.Coded {
-        @Named("primaryKey")
-        public var primaryKey: String?
-        @Named("customMetadata")
-        public var customMetadata: String?
-        @Named("skipCreation")
-        public var skipCreation: Bool?
-
-        public init(primaryKey: String? = nil, customMetadata: String? = nil, skipCreation: Bool? = nil) {
-            self.primaryKey = primaryKey
-            self.customMetadata = customMetadata
-            self.skipCreation = skipCreation
-        }
-    }
-}
-
-extension MeilisearchContracts.API.Indexes.Documents.Request {
-    @Form(keys: .snake, arrays: .repeated)
     public struct CreateCSVQuery: Hashable, Sendable, Form.Coded {
         @Named("primaryKey")
         public var primaryKey: String?
@@ -346,6 +328,24 @@ extension MeilisearchContracts.API.Indexes.Documents.Request {
         public init(primaryKey: String? = nil, csvDelimiter: String? = nil, customMetadata: String? = nil, skipCreation: Bool? = nil) {
             self.primaryKey = primaryKey
             self.csvDelimiter = csvDelimiter
+            self.customMetadata = customMetadata
+            self.skipCreation = skipCreation
+        }
+    }
+}
+
+extension MeilisearchContracts.API.Indexes.Documents.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct UpdateNDJSONQuery: Hashable, Sendable, Form.Coded {
+        @Named("primaryKey")
+        public var primaryKey: String?
+        @Named("customMetadata")
+        public var customMetadata: String?
+        @Named("skipCreation")
+        public var skipCreation: Bool?
+
+        public init(primaryKey: String? = nil, customMetadata: String? = nil, skipCreation: Bool? = nil) {
+            self.primaryKey = primaryKey
             self.customMetadata = customMetadata
             self.skipCreation = skipCreation
         }

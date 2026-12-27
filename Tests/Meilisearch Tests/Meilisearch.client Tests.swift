@@ -53,5 +53,16 @@
             #expect(request.headers[.contentType].map(\.text) == ["text/csv"])
             #expect(Swift::String(decoding: (request.content ?? []).map(\.bitPattern), as: UTF8.self) == "id;title")
         }
+
+        @Test
+        func `documents as NDJSON are sent as the lines that are given`() async throws {
+            let lines = "{\"id\":1}\n{\"id\":2}\n"
+            let request = try await Self.sent(key: nil) {
+                _ = try await $0.index("movies").documents.createNDJSON(.init(), lines.utf8.map(Byte.init(bitPattern:)))
+            }
+
+            #expect(request.headers[.contentType].map(\.text) == ["application/x-ndjson"])
+            #expect(Swift::String(decoding: (request.content ?? []).map(\.bitPattern), as: UTF8.self) == lines)
+        }
     }
 #endif

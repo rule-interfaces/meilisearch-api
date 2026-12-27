@@ -51,16 +51,16 @@ extension Meilisearch.Path.Index.Documents {
         try await self.contract.indexes.documents.deleteAll(indexUid: self.indexUid, MeilisearchContracts.API.Indexes.Documents.Request.DeleteAllQuery(customMetadata: customMetadata))
     }
 
-    public func createNDJSON(_ query: MeilisearchContracts.API.Indexes.Documents.Request.CreateNDJSONQuery, _ request: String) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView {
+    public func createNDJSON(_ query: MeilisearchContracts.API.Indexes.Documents.Request.CreateNDJSONQuery, _ request: [Byte]) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView {
         try await self.contract.indexes.documents.createNDJSON(indexUid: self.indexUid, query, request)
-    }
-
-    public func updateNDJSON(_ query: MeilisearchContracts.API.Indexes.Documents.Request.UpdateNDJSONQuery, _ request: String) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView {
-        try await self.contract.indexes.documents.updateNDJSON(indexUid: self.indexUid, query, request)
     }
 
     public func createCSV(_ query: MeilisearchContracts.API.Indexes.Documents.Request.CreateCSVQuery, _ request: [Byte]) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView {
         try await self.contract.indexes.documents.createCSV(indexUid: self.indexUid, query, request)
+    }
+
+    public func updateNDJSON(_ query: MeilisearchContracts.API.Indexes.Documents.Request.UpdateNDJSONQuery, _ request: [Byte]) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView {
+        try await self.contract.indexes.documents.updateNDJSON(indexUid: self.indexUid, query, request)
     }
 
     public func updateCSV(_ query: MeilisearchContracts.API.Indexes.Documents.Request.UpdateCSVQuery, _ request: [Byte]) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView {
