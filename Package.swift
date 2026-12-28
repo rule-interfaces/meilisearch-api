@@ -51,7 +51,6 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Coder Macros", package: "coder"),
-                .product(name: "Form", package: "form"),
                 .product(name: "Form IETF RFC 3339", package: "form"),
                 .product(name: "Form IETF RFC 4122", package: "form"),
                 .product(name: "HTTP", package: "http"),
