@@ -1040,6 +1040,6 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 
 ## Notice
 
-`Tests/Fixtures/openapi.json` is Meilisearch's own description, 147 operations, the file `meilisearch-openapi.json` of its release [v1.60.2](https://github.com/meilisearch/meilisearch/releases/tag/v1.60.2), copied unchanged. It states the MIT License, whose text is in `Tests/Fixtures/LICENSE`; the licences of this package cover only what we add. This package is independent of Meilisearch, which neither makes nor endorses it.
+`Tests/Fixtures/openapi.json` is Meilisearch's own description, the file `meilisearch-openapi.json` of its [newest release](https://github.com/meilisearch/meilisearch/releases/latest), copied unchanged. It states the MIT License, whose text is in `Tests/Fixtures/LICENSE`; the licences of this package cover only what we add. This package is independent of Meilisearch, which neither makes nor endorses it.
 
 The generated code follows Meilisearch's server where the description differs from it: documents are also sent as NDJSON and CSV (`documents.createNDJSON`, `documents.createCSV`), a chat completion is only streamed, `/tasks/stream` and `/batches/stream` are server-sent events, and the other corrections that `Tests/Fixtures/NOTICE.md` lists. `swift run --traits Generator "Meilisearch Generator" generate --description Tests/Fixtures/openapi.json` writes the code again, and `coverage` in the place of `generate` lists what is missing.

@@ -1,0 +1,11 @@
+[
+  {
+    "url": "https://github.com/meilisearch/meilisearch/releases/latest/download/meilisearch-openapi.json",
+    "file": "Tests/Fixtures/openapi.json"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/meilisearch/meilisearch/main/LICENSE-MIT",
+    "file": "Tests/Fixtures/LICENSE",
+    "unchanged": true
+  }
+]

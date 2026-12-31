@@ -1,18 +1,14 @@
 # Notice
 
-`openapi.json` in this folder is Meilisearch's description of the API of its server, copied from the file
-`meilisearch-openapi.json` that https://github.com/meilisearch/meilisearch publishes with its release `v1.60.2`
-(commit `d53dc89c573471dacbc6e4d4d95cdac19b47507e`, 17 December 2026). It was copied on 26 December 2026; it was
-then the newest release. The description states the MIT License for itself; the text of the repository's MIT
-licence is in `LICENSE`, unchanged from that commit.
-
-The file was not changed: it is byte-identical to the release's file
-(SHA-256 `dd5d517d745aff7e49937d06248ca1299639cd517f2c7a7a36661bef1868deea`).
+`openapi.json` in this folder is Meilisearch's description of the API of its server, copied unchanged from the file
+`meilisearch-openapi.json` of the newest release of https://github.com/meilisearch/meilisearch. The weekly update (`.github/workflows/update.yml`) copies it again, from the addresses in `source.json`, so the history of the file says when its copy was made.
+The description states the MIT License for itself; the text of the repository's MIT licence is in `LICENSE`,
+unchanged from `LICENSE-MIT` there; the update stops when that text changes.
 
 ## Corrections
 
-The generator reads the description with the corrections of `profile.json`. Each follows the server's own code at
-the same commit, in `crates/meilisearch/src` unless a folder is named.
+The generator reads the description with the corrections of `profile.json`. Each follows the server's own code at commit
+`d53dc89c573471dacbc6e4d4d95cdac19b47507e` (release `v1.60.2`), in `crates/meilisearch/src` unless a folder is named.
 
 | Correction | Source |
 |---|---|
