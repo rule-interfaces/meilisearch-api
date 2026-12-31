@@ -1,3 +1,4 @@
+public import JSON
 public import Meilisearch_Types
 
 extension Meilisearch.Path.Index.Documents {
@@ -12,10 +13,11 @@ extension Meilisearch.Path.Index.Documents {
 }
 
 extension Meilisearch.Path.Index.Documents.Delete {
-    public func create(
-        _ query: MeilisearchContracts.API.Indexes.Documents.Delete.Request.CreateQuery,
-        _ request: MeilisearchContracts.API.Indexes.Documents.Delete.Request.Create
-    ) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView {
-        try await self.contract.indexes.documents.delete.create(indexUid: self.indexUid, query, request)
+    public func create(filter: JSON, customMetadata: String? = nil) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView {
+        try await self.contract.indexes.documents.delete.create(
+            indexUid: self.indexUid,
+            MeilisearchContracts.API.Indexes.Documents.Delete.Request.CreateQuery(customMetadata: customMetadata),
+            MeilisearchContracts.API.Indexes.Documents.Delete.Request.Create(filter: filter)
+        )
     }
 }

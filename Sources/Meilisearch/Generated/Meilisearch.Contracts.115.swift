@@ -12,11 +12,11 @@ extension Meilisearch.Path.Index.Settings {
 }
 
 extension Meilisearch.Path.Index.Settings.Embedders {
-    public func get() async throws(Meilisearch.Failure) -> [String: MeilisearchContracts.API.Indexes.Settings.Embedders.Reply.Get] {
+    public func get() async throws(Meilisearch.Failure) -> [String: MeilisearchContracts.API.Indexes.Settings.Embedders.Reply.Get?] {
         try await self.contract.indexes.settings.embedders.get(indexUid: self.indexUid)
     }
 
-    public func update(_ request: [String: MeilisearchContracts.API.Indexes.Settings.Embedders.Request.UpdateBody]) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView {
+    public func update(_ request: [String: MeilisearchContracts.API.Indexes.Settings.Embedders.Request.UpdateBody?]) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView {
         try await self.contract.indexes.settings.embedders.update(indexUid: self.indexUid, request)
     }
 

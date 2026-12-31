@@ -1,5 +1,6 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import Form
     import Meilisearch
     import Testing
 
@@ -235,6 +236,22 @@
         @Test
         func `Routes 4`() {
             Self.record("MeilisearchContracts.API.Webhooks.Delete.route", expected: 2) { Benchmark.consume(MeilisearchContracts.API.Webhooks.Delete.route) }
+            Self.record("Meilisearch.Joined.Fields.shape", expected: 2) { Benchmark.consume(Meilisearch.Joined<Swift.Int64>.fields.shape) }
+            do {
+                var trail = Form.Shape.Trail()
+                Self.record("Meilisearch.Joined.Fields.shape(in:)", expected: 2) { Benchmark.consume(Meilisearch.Joined<Swift.Int64>.fields.shape(in: &trail)) }
+            }
+            do {
+                var node = Form.Node.value("1,2")
+                Self.record("Meilisearch.Joined.Fields.parse(_:)", expected: 3) { do { Benchmark.consume(try Meilisearch.Joined<Swift.Int64>.fields.parse(&node)) } catch {} }
+            }
+            do {
+                var node = Form.Node.empty
+                let joined: Meilisearch.Joined<Swift.Int64> = [1, 2]
+                Self.record("Meilisearch.Joined.Fields.serialize(_:into:)", expected: 0) {
+                    do { Benchmark.consume(try Meilisearch.Joined<Swift.Int64>.fields.serialize(joined, into: &node)) } catch {}
+                }
+            }
         }
     }
 #endif

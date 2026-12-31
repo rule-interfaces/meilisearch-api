@@ -12,10 +12,10 @@ extension MeilisearchContracts.API.Indexes.Settings {
     @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     public struct Embedders: Embedders.Interface, Sendable {
         public protocol Interface {
-            func get(indexUid: String) async throws(Meilisearch.Failure) -> [String: MeilisearchContracts.API.Indexes.Settings.Embedders.Reply.Get]
+            func get(indexUid: String) async throws(Meilisearch.Failure) -> [String: MeilisearchContracts.API.Indexes.Settings.Embedders.Reply.Get?]
             func update(
                 indexUid: String,
-                _ request: [String: MeilisearchContracts.API.Indexes.Settings.Embedders.Request.UpdateBody]
+                _ request: [String: MeilisearchContracts.API.Indexes.Settings.Embedders.Request.UpdateBody?]
             ) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView
             func delete(indexUid: String) async throws(Meilisearch.Failure) -> Meilisearch.SummarizedTaskView
         }
@@ -41,7 +41,7 @@ extension MeilisearchContracts.API.Indexes.Settings.Embedders.Update: HTTP.Opera
         "indexes"
         \.indexUid
         "settings/embedders"
-        HTTP.Body.json([String: MeilisearchContracts.API.Indexes.Settings.Embedders.Request.UpdateBody].self)
+        HTTP.Body.json([String: MeilisearchContracts.API.Indexes.Settings.Embedders.Request.UpdateBody?].self)
     }
 }
 
@@ -89,6 +89,7 @@ extension MeilisearchContracts.API.Indexes.Settings.Embedders.Request {
         public var indexingEmbedder: Meilisearch.SubEmbeddingSettings?
         public var distribution: Meilisearch.DistributionShift?
 
+        @inline(never)
         public init(
             source: MeilisearchContracts.API.Indexes.Settings.Embedders.Request.UpdateBody.Source? = nil,
             model: String? = nil,
@@ -165,6 +166,7 @@ extension MeilisearchContracts.API.Indexes.Settings.Embedders.Reply {
         public var indexingEmbedder: Meilisearch.SubEmbeddingSettings?
         public var distribution: Meilisearch.DistributionShift?
 
+        @inline(never)
         public init(
             source: MeilisearchContracts.API.Indexes.Settings.Embedders.Reply.Get.Source? = nil,
             model: String? = nil,

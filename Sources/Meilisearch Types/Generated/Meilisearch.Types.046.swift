@@ -32,6 +32,7 @@ extension Meilisearch {
         public var indexingEmbedder: Meilisearch.SubEmbeddingSettings?
         public var distribution: Meilisearch.DistributionShift?
 
+        @inline(never)
         public init(
             source: Meilisearch.EmbeddingSettings.Source? = nil,
             model: String? = nil,
