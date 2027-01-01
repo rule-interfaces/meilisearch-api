@@ -1,5 +1,4 @@
-public import HTTP
-public import HTTP_Router_Interface
+public import Async_Sequence
 public import JSON
 public import Meilisearch_Types
 
@@ -45,7 +44,7 @@ extension Meilisearch.Path.Workspace.Chat.Completions {
         user: String? = nil,
         functionCall: Meilisearch.ChatCompletionFunctionCall? = nil,
         functions: [Meilisearch.ChatCompletionFunctions]? = nil
-    ) async throws(Meilisearch.Failure) -> HTTP.Stream<Meilisearch.ChatCompletionChunk, Meilisearch.Failure> {
+    ) async throws(Meilisearch.Failure) -> Async.Sequence.Witness<Meilisearch.ChatCompletionChunk, Meilisearch.Failure> {
         try await self.contract.chats.chat.completions.create(
             workspaceUid: self.workspaceUid,
             MeilisearchContracts.API.Chats.Chat.Completions.Request.Create(

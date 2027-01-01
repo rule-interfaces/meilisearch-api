@@ -1,3 +1,4 @@
+public import Async_Sequence
 import Coder_Macros
 public import Form
 public import Form_Macros
@@ -15,7 +16,7 @@ extension MeilisearchContracts.API.Batches {
     @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     public struct Stream: Stream.Interface, Sendable {
         public protocol Interface {
-            func get(_ query: MeilisearchContracts.API.Batches.Stream.Request.GetQuery) async throws(Meilisearch.Failure) -> HTTP.Stream<Meilisearch.BatchView, Meilisearch.Failure>
+            func get(_ query: MeilisearchContracts.API.Batches.Stream.Request.GetQuery) async throws(Meilisearch.Failure) -> Async.Sequence.Witness<Meilisearch.BatchView, Meilisearch.Failure>
         }
     }
 }

@@ -1,5 +1,4 @@
-public import HTTP
-public import HTTP_Router_Interface
+public import Async_Sequence
 public import Meilisearch_Types
 
 extension Meilisearch.Path.Tasks {
@@ -26,7 +25,7 @@ extension Meilisearch.Path.Tasks.Stream {
         beforeStartedAt: String? = nil,
         afterFinishedAt: String? = nil,
         beforeFinishedAt: String? = nil
-    ) async throws(Meilisearch.Failure) -> HTTP.Stream<Meilisearch.TaskView, Meilisearch.Failure> {
+    ) async throws(Meilisearch.Failure) -> Async.Sequence.Witness<Meilisearch.TaskView, Meilisearch.Failure> {
         try await self.contract.tasks.stream.get(
             MeilisearchContracts.API.Tasks.Stream.Request.GetQuery(
                 batchUids: batchUids,

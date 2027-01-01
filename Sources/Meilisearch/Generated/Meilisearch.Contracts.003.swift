@@ -1,3 +1,4 @@
+public import Async_Sequence
 public import HTTP
 import HTTP_Router
 public import HTTP_Router_Interface
@@ -17,7 +18,7 @@ extension MeilisearchContracts.API.Chats.Chat {
             func create(
                 workspaceUid: String,
                 _ request: MeilisearchContracts.API.Chats.Chat.Completions.Request.Create
-            ) async throws(Meilisearch.Failure) -> HTTP.Stream<Meilisearch.ChatCompletionChunk, Meilisearch.Failure>
+            ) async throws(Meilisearch.Failure) -> Async.Sequence.Witness<Meilisearch.ChatCompletionChunk, Meilisearch.Failure>
         }
     }
 }
