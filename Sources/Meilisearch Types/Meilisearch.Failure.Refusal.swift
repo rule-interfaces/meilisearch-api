@@ -39,13 +39,13 @@ extension Meilisearch.Failure.Refusal: Coding {
             buffer.content = nil
             return
         }
-        var text: [UInt8] = []
+        let text: [Byte]
         do throws(JSON.Error) {
-            try Meilisearch.Failure.Explanation.coder.serialize(Meilisearch.Failure.Explanation(message: reason, code: code, kind: type), into: &text)
+            text = try Meilisearch.Failure.Explanation.coder.serialize(Meilisearch.Failure.Explanation(message: reason, code: code, kind: type))
         } catch {
             throw .unprintable
         }
-        buffer.content = text.map(Byte.init(bitPattern:))
+        buffer.content = text
     }
 }
 
